@@ -1,0 +1,166 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Pick&Ping — Picks the best, pings them instantly.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d3b66; /* dark blue */
+      --primary-hover: #0b3054;
+      --bg: #f4f7fb;
+      --white: #ffffff;
+      --text-dark: #222;
+      --text-light: #f9f9f9;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 40px;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    form {
+      background: var(--white);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+    }
+
+    p {
+      margin-bottom: 15px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin-top: 5px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    input[type="file"] {
+      border: none;
+    }
+
+    button {
+      background: var(--primary);
+      color: var(--white);
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    li {
+      background: #eef2f7;
+      padding: 8px;
+      margin-bottom: 5px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #dcdcdc;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-width: 800px;
+      width: 100%;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pick&Ping</h1>
+  <div class="subtitle">Picks the best, pings them instantly.</div>
+
+  <form id="f" enctype="multipart/form-data">
+    <p>We need (number of hires): <input type="number" name="needed_count" value="2" required></p>
+    <p>Job Title: <input type="text" name="job_title" value="SEO Expert" required></p>
+    <p>Required skills (comma-separated): <input type="text" name="required_skills" value="onpage seo, wordpress, keyword research" required></p>
+    <p>Threshold %: <input type="number" name="threshold_percent" value="70" required></p>
+    <p>Start Date: <input type="date" name="start_date" required></p>
+
+    <p>Upload resumes: <input type="file" id="files" multiple></p>
+    <ul id="fileList"></ul>
+
+    <p><label><input type="checkbox" name="send_emails"> Send emails to qualified candidates</label></p>
+
+    <button type="submit">Process</button>
+  </form>
+
+  <h2>Output</h2>
+  <pre id="out"></pre>
+
+<script>
+let allFiles = [];
+
+document.getElementById("files").addEventListener("change", (e) => {
+    allFiles = [...allFiles, ...e.target.files];
+    document.getElementById("fileList").innerHTML = allFiles.map(f => `<li>${f.name}</li>`).join("");
+    e.target.value = "";
+});
+
+document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = new FormData();
+    for (const el of e.target.elements) {
+        if (el.name && el.type !== "file") {
+            if (el.type === "checkbox") {
+                if (el.checked) data.append(el.name, "true");
+            } else {
+                data.append(el.name, el.value);
+            }
+        }
+    }
+    for (const file of allFiles) {
+        data.append("files", file);
+    }
+
+    const res = await fetch("/process", { method: "POST", body: data });
+    document.getElementById("out").textContent = await res.text();
+});
+</script>
+</body>
+</html>
+
